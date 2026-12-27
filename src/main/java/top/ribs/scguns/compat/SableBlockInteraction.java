@@ -42,8 +42,6 @@ public final class SableBlockInteraction {
     @Nullable
     private static Constructor<?> boundingBoxBlockConstructor;
     @Nullable
-    private static Constructor<?> boundingBoxEmptyConstructor;
-    @Nullable
     private static Method boundingBoxTransformInverseMethod;
     @Nullable
     private static Method boundingBoxMinXMethod;
@@ -218,8 +216,8 @@ public final class SableBlockInteraction {
 
             for (Object subLevel : subLevels) {
                 Object pose = subLevelLogicalPoseMethod.invoke(subLevel);
-                Object localBox = boundingBoxEmptyConstructor.newInstance();
-                boundingBoxTransformInverseMethod.invoke(globalBox, pose, localBox);
+                Object localBox = boundingBoxBlockConstructor.newInstance(globalPos);
+                boundingBoxTransformInverseMethod.invoke(localBox, pose);
 
                 int minX = floorBoxValue(boundingBoxMinXMethod, localBox);
                 int minY = floorBoxValue(boundingBoxMinYMethod, localBox);
@@ -272,8 +270,7 @@ public final class SableBlockInteraction {
         getContainingMethod = activeCompanionClass.getMethod("getContaining", Level.class, Position.class);
         boundingBoxConstructor = boundingBoxClass.getConstructor(Vec3.class, Vec3.class);
         boundingBoxBlockConstructor = boundingBoxClass.getConstructor(BlockPos.class);
-        boundingBoxEmptyConstructor = boundingBoxClass.getConstructor();
-        boundingBoxTransformInverseMethod = boundingBoxClass.getMethod("transformInverse", poseInterfaceClass, boundingBoxClass);
+        boundingBoxTransformInverseMethod = boundingBoxClass.getMethod("transformInverse", poseInterfaceClass);
         boundingBoxMinXMethod = boundingBoxClass.getMethod("minX");
         boundingBoxMinYMethod = boundingBoxClass.getMethod("minY");
         boundingBoxMinZMethod = boundingBoxClass.getMethod("minZ");

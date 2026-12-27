@@ -58,6 +58,7 @@ import top.ribs.scguns.cache.HotBarrelCache;
 import top.ribs.scguns.common.*;
 import top.ribs.scguns.common.Gun.Projectile;
 import top.ribs.scguns.Config;
+import top.ribs.scguns.compat.RagdollPartCompat;
 import top.ribs.scguns.compat.SableBlockInteraction;
 import top.ribs.scguns.compat.ShieldGeneratorCompat;
 import top.ribs.scguns.effect.RocketExplosion;
@@ -622,6 +623,14 @@ public class ProjectileEntity extends Entity implements IEntityWithComplexSpawn 
             Block block = state.getBlock();
 
             try {
+                ServerPlayer ragdolledPlayer = hitLevel instanceof ServerLevel serverLevel
+                        ? RagdollPartCompat.findRagdollPlayer(serverLevel, pos, block, this.shooter)
+                        : null;
+                if (ragdolledPlayer != null) {
+                    RagdollPartCompat.runWithPipeActive(() -> this.onHitEntity(ragdolledPlayer, hitVec, startVec, endVec, false));
+                    ragdolledPlayer.invulnerableTime = 0;
+                }
+
                 if (Config.COMMON.gameplay.griefing.enableGlassBreaking.get() && state.is(ModTags.Blocks.FRAGILE)) {
                     float destroySpeed = state.getDestroySpeed(hitLevel, pos);
                     if (destroySpeed >= 0) {
